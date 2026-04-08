@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Оформление заказа</title>
+    <style>
+        body { font-family: sans-serif; background: #fffcf0; display: flex; justify-content: center; align-items: center; min-height: 100vh; margin: 0; }
+        .box { background: white; padding: 30px; border-radius: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.1); width: 350px; }
+        .info { background: #fff9c4; padding: 15px; border-radius: 10px; margin-bottom: 20px; border-left: 5px solid #fbc02d; }
+        input { width: 100%; padding: 12px; margin: 10px 0; border: 1px solid #ddd; border-radius: 8px; box-sizing: border-box; font-size: 1rem; }
+        input:invalid { border-color: #ff5252; }
+        button { width: 100%; background: #fbc02d; border: none; padding: 15px; border-radius: 8px; font-weight: bold; cursor: pointer; font-size: 1rem; margin-top: 10px; }
+        small { color: #666; font-size: 0.8rem; }
+    </style>
+</head>
+<body>
+    <div class="box">
+        <h2 style="margin-top:0">Ваш заказ</h2>
+        <div class="info">
+            <strong>Товар:</strong> <span id="itemName">Загрузка...</span><br>
+            <strong>Итого:</strong> <span id="totalPrice">0</span> <strong>BYN</strong>
+        </div>
+        <form id="orderForm">
+            <label>Количество:</label>
+            <input type="number" id="qty" value="1" min="1" required>
+            <input type="text" id="custName" placeholder="Ваше имя" required>
+            <label>Телефон:</label>
+            <input type="tel" id="custPhone" value="+375" pattern="\+375[0-9]{9}" title="Формат: +375XXXXXXXXX (9 цифр после кода)" required>
+            <small>Формат: +375XXXXXXXXX</small>
+            <input type="text" id="custAddr" placeholder="Адрес доставки" required>
+            <button type="submit">Подтвердить покупку</button>
+        </form>
+    </div>
+
+    <script>
+        const params = new URLSearchParams(window.location.search);
+        const name = params.get('item') || "Товар";
+        const price = parseFloat(params.get('price')) || 0;
+
+        document.getElementById('itemName').innerText = name;
+        
+        function update() {
+            const count = document.getElementById('qty').value;
+            document.getElementById('totalPrice').innerText = (count * price).toFixed(2);
+        }
+
+        document.getElementById('qty').oninput = update;
+        update();
+
+        document.getElementById('orderForm').onsubmit = (e) => {
+            e.preventDefault();
+            const total = document.getElementById('totalPrice').innerText;
+            const count = document.getElementById('qty').value;
+            const phone = document.getElementById('custPhone').value;
+            const client = document.getElementById('custName').value;
+            
+            // Передаем все данные на финальную страницу
+            window.location.href = `success.html?item=${encodeURIComponent(name)}&qty=${count}&total=${total}&phone=${encodeURIComponent(phone)}&client=${encodeURIComponent(client)}`;
+        };
+    </script>
+</body>
+</html>
